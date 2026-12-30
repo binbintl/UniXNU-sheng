@@ -29,6 +29,10 @@ on:
         description: Optional Data size in GiB (empty keeps board.toml data_gib; must clear the root image and fit the userdata partition)
         type: string
         default: ""
+      lab_password:
+        description: macOS administrator password (required when building the root image)
+        type: string
+        default: "1234"
       export_build_inputs:
         description: Export cached XNU objects and the SDK for a local build
         type: boolean
@@ -62,7 +66,7 @@ jobs:
       HOMEBREW_NO_AUTO_UPDATE: 1
       GITHUB_TOKEN: ${{ github.token }}
       UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
-      UNIXNU_LAB_PASSWORD: ${{ secrets.UNIXNU_LAB_PASSWORD }}
+      UNIXNU_LAB_PASSWORD: ${{ inputs.lab_password || secrets.UNIXNU_LAB_PASSWORD }}
       UNIXNU_DATA_GIB: ${{ inputs.data_size_gib }}
     steps:
       - name: Check out device sources
