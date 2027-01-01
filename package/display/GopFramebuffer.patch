@@ -390,7 +390,7 @@
          // scanoutReleased() prematurely while the frame is still being scanned out).
          bool pending=counterPending;
 -        if(!counterPending || late) {
-+        const bool flushClear=((flush&0x3)==0u);
++        const bool flushClear=mdp && ((flush&0x3)==0u);
 +        if(!counterPending || (late && !splitWake) || flushClear) {
              if(backendActive && ops && ops->pollLatched) {
                  uint64_t backendConfirm=0;
