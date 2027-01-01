@@ -385,12 +385,13 @@
              const uint32_t fcNow=ops->frameCounter(ops->context);
              if(fcNow && fcNow==ml->pendingStartCounter) {
                  counterPending=true;
-@@ -2435,10 +2466,10 @@
+@@ -2435,10 +2466,11 @@
          // second time after returning true (which would zero armedKeys into shownKeys and fire
          // scanoutReleased() prematurely while the frame is still being scanned out).
          bool pending=counterPending;
 -        if(!counterPending || late) {
-+        if(!counterPending || (late && !splitWake)) {
++        const bool flushClear=((flush&0x3)==0u);
++        if(!counterPending || (late && !splitWake) || flushClear) {
              if(backendActive && ops && ops->pollLatched) {
                  uint64_t backendConfirm=0;
 -                pending=!ops->pollLatched(ops->context,&backendConfirm) || counterPending;
