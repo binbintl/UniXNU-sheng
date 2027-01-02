@@ -178,18 +178,6 @@ jobs:
           ref: ${{ steps.refs.outputs.unixnu_ref }}
           path: UniXNU
           submodules: recursive
-      - name: select panel timing candidate (GopFramebuffer PR35)
-        run: |
-          GOP_DIR="UniXNU/drivers/GopFramebuffer"
-          GOP_BASE="9c23b508716d5aef18e2cbc319fcb7c8c1e00444"
-          GOP_CANDIDATE="5aa7de64161308b0eba44c2c5758e3971369705e"
-          [ "$(git -C "$GOP_DIR" rev-parse HEAD)" = "$GOP_BASE" ]
-          git -C "$GOP_DIR" fetch origin pull/35/head
-          git -C "$GOP_DIR" checkout --detach "$GOP_CANDIDATE"
-          # The device display patch (including PR406) must still apply exactly.
-          git -C "$GOP_DIR" apply --check "$GITHUB_WORKSPACE/device/package/display/GopFramebuffer.patch"
-          echo "GopFramebuffer candidate: $(git -C "$GOP_DIR" rev-parse HEAD)"
-
       - uses: actions/checkout@v4
         with:
           repository: UniXNU/NativeMetal

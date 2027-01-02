@@ -5,10 +5,10 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-# Public GopFramebuffer PR35 (5aa7de6), based on 9c23b508.
+# Public GopFramebuffer 9c23b508 plus PR35 (5aa7de6), then the device patch.
 INPUTS = {
     'NativeDpuBackend.h': 'c21c6e8642d2a8e20922363d818cc26f1e69acc84a5462383347d44b1d0abee8',
-    'NativeLegacyDisplay.cpp': 'f8b8cee9f738db35f33ae17590bdf4eb47b4181a005b907def3a2887821ef6fc',
+    'NativeLegacyDisplay.cpp': 'cc5c7439f72b527bc2c69c2be11471dfb9f0b8881352b3b4885e135a39c6d008',
 }
 OUTPUTS = {
     'NativeDpuBackend.h': '5540bbb8b0588b5aaa3c03a9b64dc05fa85a04c98750546ca225ae4cf8d94c9f',
@@ -30,8 +30,12 @@ def stage_frontend(gop: Path, display: Path, dest: Path) -> None:
         for name, expected in INPUTS.items():
             data = (source / name).read_bytes()
             if hashlib.sha256(data).hexdigest() != expected:
-                raise ValueError(f'{name} differs from GopFramebuffer PR35 5aa7de6. Check the selected display candidate.')
+                raise ValueError(f'{name} differs from GopFramebuffer 9c23b508. Check the sheng feed pin.')
             (work / name).write_bytes(data)
+        # Dependency preparation may reset the shared submodule to its pinned base.
+        # Apply PR35 to this private copy instead, immediately before the device patch.
+        subprocess.run(['patch', '-f', '-s', '-F', '0', '-p1', '-i', board / 'GopFramebuffer-PR35.patch'],
+                       cwd=work, check=True, timeout=30)
         subprocess.run(['patch', '-f', '-s', '-F', '0', '-p1', '-i', board / 'GopFramebuffer.patch'],
                        cwd=work, check=True, timeout=30)
         for name, expected in OUTPUTS.items():
